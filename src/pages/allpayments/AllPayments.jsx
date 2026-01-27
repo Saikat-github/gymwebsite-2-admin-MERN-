@@ -9,6 +9,7 @@ import axios from "axios";
 import { useEffect } from "react";
 import SinglePayment from "./SinglePayment";
 import SearchPayment from "./SearchPayment";
+import { PaymentSkeleton } from "../../components";
 
 
 
@@ -73,13 +74,9 @@ export default function AllPayments() {
 
       <hr className="text-slate-400 mb-4" />
 
-      {/* Loader */}
-      {loader && <Loader2 className="w-4 animate-spin mx-auto" />}
-
-
       {/* payments List */}
       <div className="flex flex-col items-center gap-4">
-        {payments?.length > 0 ? (
+        {payments?.length > 0 && (
           payments.map((payment) => (
             <SinglePayment
               key={payment._id}
@@ -87,9 +84,13 @@ export default function AllPayments() {
               getAllPayments={getAllPayments}
             />
           ))
-        ) : (
-          <p className={`${loader && "hidden"} text-slate-300`}>No payment found.</p>
         )}
+        {/* Loader */}
+        {loader && <>
+          <PaymentSkeleton />
+          <PaymentSkeleton />
+          <PaymentSkeleton />
+        </>}
       </div>
 
 

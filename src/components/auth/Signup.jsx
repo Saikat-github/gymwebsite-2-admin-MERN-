@@ -28,7 +28,6 @@ const Signup = ({ navigateTo, getAllAdmins}) => {
             const res = await axios.post(backendUrl + '/api/admin/signup-sendotp', { email: data.email }, { withCredentials: true});
             if (res.data.success) {
                 setEmail(data.email)
-                toast.success(res.data.message);
                 setShowOTPInput(true);
                 setCooldown(30); 
             } else {

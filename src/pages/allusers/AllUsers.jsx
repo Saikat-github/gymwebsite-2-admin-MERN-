@@ -6,7 +6,7 @@ import axios from "axios";
 import { useEffect } from "react";
 import SingleUser from "./SingleUser";
 import SearchUser from "./SearchUser";
-import { ConfirmationModal } from "../../components";
+import { ConfirmationModal, UserCardSkeleton } from "../../components";
 import { Loader2 } from "lucide-react";
 
 
@@ -96,17 +96,19 @@ export default function AllUsers() {
 
             <hr className="text-slate-400" />
 
-            {loader && <Loader2 className="w-4 animate-spin mx-auto" />}
-
             {/* Users List */}
             <div className="grid grid-cols-1 gap-4">
-                {users.length > 0 ? (
+                {users.length > 0 && (
                     users.map((user) => (
                         <SingleUser user={user} key={user._id} setIsOpen={setIsOpen} setUserId={setUserId} />
                     ))
-                ) : (
-                    <p className="text-slate-500 text-center">No registered users found.</p>
-                )}
+                ) }
+
+                 {loader && <>
+                 <UserCardSkeleton />
+                 <UserCardSkeleton />
+                 <UserCardSkeleton />
+                 </>}
             </div>
 
             <ConfirmationModal

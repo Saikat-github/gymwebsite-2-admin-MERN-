@@ -19,7 +19,6 @@ const Logout = ({ isAuthenticated, setMobileMenuOpen }) => {
             const { data } = await axios.get(backendUrl + "/api/admin/logout", { withCredentials: true })
             if (data.success) {
                 await clearAuthState()
-                toast.success(data.message);
                 navigate('/admin/login');
             } else {
                 toast.error(data.message);

@@ -18,13 +18,13 @@ const Home = () => {
     },
     {
       title: "Registered Users",
-      value: dashData.totalRegisteredUsers,
+      value: dashData?.totalRegisteredUsers,
       icon: <UserCog className="text-orange-600" size={32} />,
       link: "/admin/users",
     },
     {
       title: "Popular Plan",
-      value: popularPlan?.title.toUpperCase(),
+      value: popularPlan?.title?.toUpperCase(),
       icon: <Crown className="text-orange-600" size={32} />,
       link: "/admin/gyminfo",
     },

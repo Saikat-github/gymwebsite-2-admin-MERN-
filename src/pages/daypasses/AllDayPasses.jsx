@@ -9,6 +9,7 @@ import axios from "axios";
 import { useEffect } from "react";
 import SingleDayPass from "./SingleDayPass";
 import SearchDayPass from "./SearchDayPass";
+import { DayPassSkeleton } from "../../components";
 
 
 
@@ -17,7 +18,7 @@ export default function AllDayPasses() {
     const [loader, setLoader] = useState(false);
     const [cursor, setCursor] = useState(null);
     const [hasNextPage, setHasNextPage] = useState(false);
-    const [ search, setSearch ] = useState("");
+    const [search, setSearch] = useState("");
 
     const { dateFilter, setDateFilter, backendUrl, dayPasses, setDayPasses } = useContext(AuthContext);
 
@@ -68,31 +69,30 @@ export default function AllDayPasses() {
 
             {/* Search */}
             <SearchDayPass
-            search={search}
-            setSearch={setSearch}
-            dateFilter={dateFilter} 
-            setDateFilter={setDateFilter}
+                search={search}
+                setSearch={setSearch}
+                dateFilter={dateFilter}
+                setDateFilter={setDateFilter}
             />
 
             <hr className="text-slate-400 mb-4" />
 
-            {/* Loader */}
-            {loader && <Loader2 className="w-4 animate-spin mx-auto" />}
-
-
             {/* dayPasses List */}
             <div className="flex flex-col items-center gap-4">
-                {dayPasses?.length > 0 ? (
+                {dayPasses?.length > 0 && (
                     dayPasses.map((dayPass) => (
-                        <SingleDayPass 
-                        key={dayPass._id} 
-                        dayPass={dayPass}
-                        getAllDayPasses={getAllDayPasses} 
+                        <SingleDayPass
+                            key={dayPass._id}
+                            dayPass={dayPass}
+                            getAllDayPasses={getAllDayPasses}
                         />
                     ))
-                ) : (
-                    <p className={`${loader && "hidden"} text-slate-300`}>No day passes found.</p>
                 )}
+                {/* Loader */}
+                {loader && <>
+                    <DayPassSkeleton />
+                    <DayPassSkeleton />
+                </>}
             </div>
 
 

@@ -9,6 +9,7 @@ import axios from "axios";
 import { useEffect } from "react";
 import SingleMember from "./SingleMember";
 import SearchMember from "./SearchMember";
+import { MemberCardSkeleton } from "../../components";
 
 
 
@@ -80,18 +81,19 @@ export default function AllMembers() {
 
             <hr className="text-slate-400 mb-4" />
 
-            {/* Loader */}
-            {loader && <Loader2 className="w-4 animate-spin mx-auto" />}
-
             {/* members List */}
             <div className="flex flex-col items-center gap-4">
-                {members?.length > 0 ? (
+                {(members?.length > 0) && (
                     members.map((member) => (
                         <SingleMember key={member._id} member={member} />
                     ))
-                ) : (
-                    <p className="text-slate-500">No members found.</p>
                 )}
+                {/* Loader */}
+                {loader && <>
+                <MemberCardSkeleton />
+                <MemberCardSkeleton />
+                <MemberCardSkeleton />
+                </>}
             </div>
 
             {/* Load More Button */}
