@@ -45,9 +45,9 @@ const SearchMember = ({ search, setSearch, dateFilter, setDateFilter, statusFilt
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="bg-slate-900 outline-none"
                 >
-                    <option value="all">Status Filter</option>
+                    <option value="">Status Filter</option>
                     <option value="active">Active</option>
-                    <option value="expired">Expired</option>
+                    <option value="inactive">Expired</option>
                 </select>
             </div>
         </div>

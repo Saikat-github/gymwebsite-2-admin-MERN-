@@ -18,7 +18,7 @@ import { MemberCardSkeleton } from "../../components";
 export default function AllMembers() {
     const [loader, setLoader] = useState(false);
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("active");
+    const [statusFilter, setStatusFilter] = useState("");
     const [cursor, setCursor] = useState(null);
     const [hasNextPage, setHasNextPage] = useState(false);
 
