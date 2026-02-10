@@ -1,8 +1,7 @@
 import { Loader2 } from "lucide-react";
 import React from "react";
 
-const ConfirmationModal = ({ isOpen, message, onConfirm, onCancel, loader }) => {
-  if (!isOpen) return null;
+const ConfirmationModal = ({ message, onConfirm, onCancel, loader }) => {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/70 z-50">

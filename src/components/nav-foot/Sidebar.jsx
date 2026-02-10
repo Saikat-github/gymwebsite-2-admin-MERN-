@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Home, Users, CreditCard, Dumbbell, UserCog, Ticket, Menu, X } from 'lucide-react';
 import Logout from '../auth/Logout';

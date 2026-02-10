@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { Mail, Phone, Calendar, User, IndianRupee, CheckCircle, XCircle, Clock, Download, Info, IdCard } from 'lucide-react';
+import { Phone, Calendar, User, IndianRupee, CheckCircle, XCircle, Clock, Download, Info, IdCard } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { gymLogoBase64 } from '../../assets/assets';
 import { formatDate } from '../../utils/utilFunctions';
@@ -8,7 +7,6 @@ import MarkAsAvailed from './MarkAsAvailed';
 
 
 const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
-    const pdfRef = useRef();
 
     if (!dayPass) return null;
 
@@ -89,11 +87,16 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
 
     return (
         <div className="max-w-md w-full mx-auto max-sm:text-xs">
-            <div ref={pdfRef} className="bg-gray-900/50 p-4 rounded-xl shadow-md backdrop-blur-md text-slate-300">
+            <div className="bg-gray-900/50 p-4 rounded-xl shadow-md backdrop-blur-md text-slate-300">
                 {
-                (paymentId.planEndDate && new Date(paymentId.planEndDate) < new Date()) ?
-                    <span className='border text-red-600 bg-red-800/40 text-sm px-4 py-1 rounded-full'>Expired</span> :
-                    <span className='border text-green-600 bg-green-800/40 text-sm px-4 py-1 rounded-full'>Active</span>
+                    paymentId.planEndDate
+                        ?
+                        ((new Date(paymentId.planEndDate) < new Date()) ?
+                            <span className='border text-red-600 bg-red-800/40 text-sm px-4 py-1 rounded-full'>Expired</span> :
+                            <span className='border text-green-600 bg-green-800/40 text-sm px-4 py-1 rounded-full'>Active</span>
+                        )
+                        :
+                        <span className='border text-gray-500 bg-gray-800/40 text-sm px-4 py-1 rounded-full'>Pending</span>
                 }
 
                 <h2 className="text-xl font-semibold my-2 text-orange-600 flex items-center">
@@ -116,13 +119,13 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
                     {paymentId.paymentStatus !== "paid"
                         &&
                         <div>
-                            <p className='text-gray-300 p-2 border border-red-600 rounded text-xs'>Payment for this day pass is pending, if any money got deducted from your account, it will be auto-refunded within 5-7 business days.</p>
+                            <p className='text-gray-300 p-2 border border-red-600/50 bg-red-600/10 rounded text-xs'>Payment for this day pass is pending, if any money got deducted from member's account, it will be auto-refunded within 5-7 business days.</p>
                         </div>
                     }
                 </div>
 
 
-                <MarkAsAvailed dayPass={dayPass} getAllDayPasses={getAllDayPasses}/>
+                {paymentId.planEndDate && <MarkAsAvailed dayPass={dayPass} getAllDayPasses={getAllDayPasses} />}
             </div>
         </div>
     );

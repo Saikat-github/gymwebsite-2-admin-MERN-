@@ -1,14 +1,14 @@
 import { Loader2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { toast } from 'react-toastify'
-import axios from 'axios'
+import { AuthContext } from '../../../context/AuthContext'
 
 
-
-const VerifyUpdateModal = ({ member, onClose, getSingleMember, backendUrl }) => {
+const VerifyUpdateModal = ({ member, onClose, getSingleMember }) => {
     const [days, setDays] = useState(0)
     const [loader, setLoader] = useState(false);
 
+    const { axiosInstance } = useContext(AuthContext)
 
     const update = async (action) => {
         try {
@@ -19,30 +19,26 @@ const VerifyUpdateModal = ({ member, onClose, getSingleMember, backendUrl }) => 
                 updateData.verified = !member.verified
             } else if (action === "membership-update") {
                 if (!days || days <= 0) {
-                    toast.error("Please enter a valid number of days");
-                    return;
+                    return toast.error("Please enter a valid number of days");
                 }
                 updateData.noOfDays = days
             }
 
-            const res = await axios.post(backendUrl + "/api/admin/update-member", {
+            const res = await axiosInstance.post("/api/admin/update-member", {
                 memberId: member._id,
                 ...updateData
-            },
-                {
-                    withCredentials: true
-                })
+            })
             if (res.data.success) {
                 toast.success(res.data.message);
+                getSingleMember()
+                onClose();
             } else {
                 toast.error(res.data.message)
             }
         } catch (error) {
             toast.error("An error occurred while updating");
         } finally {
-            getSingleMember()
             setLoader(false);
-            onClose();
         }
     }
 

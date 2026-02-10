@@ -1,16 +1,10 @@
-// components/admin/AddAdmins.js
-import { useState } from 'react';
-import { UserCog, ArrowLeft, Loader2 } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { UserCog, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Signup from '../auth/Signup';
 
 
 
 const AddAdmins = ({ getAllAdmins }) => {
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-
 
 
 
@@ -22,7 +16,7 @@ const AddAdmins = ({ getAllAdmins }) => {
           <div className='text-xs space-y-4'>
             <Link
               to={"/admin/gyminfo"}
-              className="flex gap-1 cursor-pointer transition-all duration-200 bg-black/60 w-20 px-2 py-1.5 text-slate-200 rounded hover:opacity-80"
+              className="flex gap-1 cursor-pointer transition-all duration-200 bg-slate-800 w-20 px-2 py-1.5 text-slate-200 rounded-full hover:opacity-80"
             >
               <ArrowLeft size={16} />
               Back

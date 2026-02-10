@@ -1,6 +1,4 @@
-import React from 'react'
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import { toast } from "react-toastify";
 import { Loader2 } from 'lucide-react'
 import { useState, useContext } from 'react';
@@ -14,15 +12,13 @@ const Login = ({ navigateTo }) => {
     const [loader, setLoader] = useState(false);
     const { register, handleSubmit, reset } = useForm();
     const navigate = useNavigate();
-    const { backendUrl, checkAuthStatus } = useContext(AuthContext);
+    const { checkAuthStatus, axiosInstance } = useContext(AuthContext);
 
 
     const onSubmit = async (data) => {
         try {
             setLoader(true);
-            const response = await axios.post(`${backendUrl}/api/admin/login`, data, {
-                withCredentials: true,
-            });
+            const response = await axiosInstance.post("/api/admin/login", data)
 
             if (response.data.success) {
                 await checkAuthStatus()

@@ -1,28 +1,23 @@
 import { useState, useEffect, useContext } from 'react';
 import { useParams } from 'react-router-dom';
-import { AuthContext } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import { Loader2 } from 'lucide-react';
-import axios from 'axios';
 import SingleDayPass from '../daypasses/SingleDayPass';
+import { AuthContext } from '../../context/AuthContext';
 
 
 
 const SingleDayPassPath = () => {
     const [loader, setLoader] = useState(false);
-    const { paymentId } = useParams();
-    const { backendUrl } = useContext(AuthContext);
     const [dayPass, setDayPass] = useState(null);
+    const { paymentId } = useParams();
 
-
-
+    const { axiosInstance } = useContext(AuthContext);
+    
     const getSingleDayPass = async () => {
         try {
             setLoader(true);
-            const res = await axios.get(`${backendUrl}/api/admin/get-singledaypass`, {
-                params: { paymentId },
-                withCredentials: true,
-            });
+            const res = await axiosInstance.get("/api/admin/get-singledaypass", { params : { paymentId }})
             if (res.data.success) {
                 setDayPass(res.data.dayPass);
             } else {

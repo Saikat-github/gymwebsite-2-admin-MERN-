@@ -24,7 +24,7 @@ const Home = () => {
     },
     {
       title: "Popular Plan",
-      value: popularPlan?.title?.toUpperCase(),
+      value: popularPlan?.title,
       icon: <Crown className="text-orange-600" size={32} />,
       link: "/admin/gyminfo",
     },
@@ -45,7 +45,7 @@ const Home = () => {
               {card.icon}
               <h2 className="text-xl font-semibold">{card.title}</h2>
             </div>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-bold capitalize">
               {card.value}
             </div>
             {card.extra}
@@ -58,7 +58,6 @@ const Home = () => {
 };
 
 export default Home;
-
 
 
 

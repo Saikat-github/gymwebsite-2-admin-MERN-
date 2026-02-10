@@ -1,8 +1,8 @@
-import React from 'react'
-import { Search, X, CalendarDays } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 
 
-const SearchPayment = ({ dateFilter, setDateFilter, search, setSearch }) => {
+const SearchPayment = ({ dateFilter, setDateFilter }) => {
+
     return (
         <div className="flex flex-col md:flex-row justify-center items-center gap-4 pb-4 text-sm">
             {/* Date Filter */}

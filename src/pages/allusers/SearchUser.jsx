@@ -1,8 +1,8 @@
 import React from 'react'
-import { Search, X, Loader2, CalendarDays } from 'lucide-react'
+import { Search, X, CalendarDays } from 'lucide-react'
 
 
-const SearchUser = ({ search, setSearch, dateFilter, setDateFilter, loader }) => {
+const SearchUser = ({ search, setSearch, dateFilter, setDateFilter }) => {
     return (
       <div className="flex flex-col md:flex-row justify-center items-center gap-4 pb-4 text-sm">
         <div className="w-full md:w-80 bg-slate-900 rounded px-1 sm:px-4 py-1 flex items-center">

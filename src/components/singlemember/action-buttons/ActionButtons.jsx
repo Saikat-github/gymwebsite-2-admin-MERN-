@@ -6,21 +6,18 @@ import { useState } from 'react';
 import VerifyUpdateModal from './VerifyUpdateModal';
 import DeleteModal from './DeleteModal';
 import SendReminder from './SendReminder';
-import { useContext } from "react";
-import { AuthContext } from "../../../context/AuthContext";
 
 
 const ActionButtons = ({ member, getSingleMember }) => {
     const [updateModal, setUpdateModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
-    const { backendUrl } = useContext(AuthContext)
 
 
     return (
         <div className='flex flex-col items-center'>
             <h1 className='text-center text-xl mb-2 px-4 py-1 rounded bg-slate-200 text-slate-900'>Action Buttons</h1>
             <div className="flex flex-col sm:flex-row gap-4 justify-around  text-xs py-4">
-                <SendReminder memberId={member._id} backendUrl={backendUrl}/>
+                <SendReminder memberId={member._id} />
                 <button
                     className="px-3 py-1.5 rounded flex items-center justify-center gap-2 cursor-pointer hover:opacity-80 bg-black/60"
                     onClick={() => setUpdateModal(true)}
@@ -42,7 +39,6 @@ const ActionButtons = ({ member, getSingleMember }) => {
                     onClose={() => setUpdateModal(false)}
                     member={member}
                     getSingleMember={getSingleMember}
-                    backendUrl={backendUrl}
                 />
             }
 
@@ -53,7 +49,6 @@ const ActionButtons = ({ member, getSingleMember }) => {
                 <DeleteModal
                     onClose={() => setDeleteModal(false)}
                     memberId={member._id}
-                    backendUrl={backendUrl}
                 />
             }
         </div>

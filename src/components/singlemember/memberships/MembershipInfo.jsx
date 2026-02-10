@@ -3,10 +3,7 @@ import HistoryCard from './HistoryCard';
 import { User, CalendarClock, Info, Loader2, Clock } from "lucide-react";
 import { toast } from 'react-toastify';
 import { formatDate } from '../../../utils/utilFunctions';
-import axios from 'axios'
 import { AuthContext } from '../../../context/AuthContext';
-
-
 
 const MembershipInfo = ({ member }) => {
     const [payments, setPayments] = useState([]);
@@ -14,21 +11,21 @@ const MembershipInfo = ({ member }) => {
     const [hasNextPage, setHasNextPage] = useState(false);
     const [loader, setLoader] = useState(true)
 
-    const { backendUrl } = useContext(AuthContext);
-
+    const { axiosInstance } = useContext(AuthContext)
 
     const getAllPayments = async () => {
         try {
             setLoader(true);
-            const res = await axios.get(backendUrl + '/api/admin/singlemember-payments', {
+            const res = await axiosInstance.get('/api/admin/singlemember-payments', {
                 params: {
                     userAuthId: member.userAuthId,
                     cursor
-                },
-                withCredentials: true,
+                }
             })
             if (res.data.success) {
-                setPayments(cursor ? [...payments, ...res.data.payments] : res.data.payments)
+                setPayments(prev =>
+                    cursor ? [...prev, ...res.data.payments] : res.data.payments
+                );
                 setCursor(res.data.nextCursor);
                 setHasNextPage(res.data.hasNextPage);
             } else {
@@ -44,11 +41,7 @@ const MembershipInfo = ({ member }) => {
 
 
     useEffect(() => {
-        const delayDebounceFn = setTimeout(() => {
-            getAllPayments();
-        }, 500); // 500ms debounce delay
-
-        return () => clearTimeout(delayDebounceFn); // Cleanup the timeout on dependency change
+        getAllPayments();
     }, []);
 
 
@@ -92,7 +85,7 @@ const MembershipInfo = ({ member }) => {
                 {hasNextPage && (
                     <button
                         disabled={loader}
-                        className="bg-orange-600 mx-auto text-white px-4 py-2 rounded-lg mt-4 flex items-center gap-2 cursor-pointer"
+                        className="bg-orange-600 mx-auto text-white px-4 py-2 rounded-full mt-4 flex items-center gap-2 cursor-pointer"
                         onClick={() => getAllPayments()}
                     >
                         {loader ? "Loading..." : "Load More"}

@@ -1,14 +1,11 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { toast } from 'react-toastify';
-import axios from 'axios';
-import { useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
-
 
 
 const MarkAsAvailed = ({ dayPass, getAllDayPasses }) => {
     const [loader, setLoader] = useState(false);
-    const { backendUrl } = useContext(AuthContext);
+    const {axiosInstance} = useContext(AuthContext);
     
 
     const MarkAsAvailed = async () => {
@@ -18,10 +15,7 @@ const MarkAsAvailed = ({ dayPass, getAllDayPasses }) => {
                 toast.error("This pass is already marked as availed");
                 return;
             }
-            const res = await axios.post(backendUrl+"/api/admin/mark-daypass-availed", { dayPassId: dayPass._id }, {
-                withCredentials: true,
-            })
-            
+            const res = await axiosInstance.post("/api/admin/mark-daypass-availed", { dayPassId: dayPass._id })
             if (res.data.success) {
                 toast.success("Day pass marked as availed");
                 await getAllDayPasses();
@@ -43,7 +37,7 @@ const MarkAsAvailed = ({ dayPass, getAllDayPasses }) => {
             :
             <button
                 disabled={loader}
-                onClick={() => MarkAsAvailed()}
+                onClick={MarkAsAvailed}
                 className='text-sm py-2 px-4 bg-orange-600 my-2 hover:opacity-50 cursor-pointer transition duration-300 rounded-full mx-auto disabled:opacity-50'>{
                     loader ? "Marking as availed..." : "Mark as Availed"
                 }

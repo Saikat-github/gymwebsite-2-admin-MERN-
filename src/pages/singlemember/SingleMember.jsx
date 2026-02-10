@@ -4,25 +4,20 @@ import { AuthContext } from '../../context/AuthContext';
 import { MemberInfoCard, ActionButtons, MembershipInfo } from '../../components';
 import { toast } from 'react-toastify';
 import { Loader2 } from 'lucide-react';
-import axios from 'axios';
 
 
 
 const SingleMember = () => {
   const [loader, setLoader] = useState(false);
   const { userAuthId } = useParams();
-  const { members, backendUrl } = useContext(AuthContext);
+  const { members, axiosInstance } = useContext(AuthContext);
   const [selectedMember, setSelectedMember] = useState(members.find(m => m.userAuthId === userAuthId) || null);
-
-
+  
 
   const getSingleMember = async () => {
     try {
       setLoader(true);
-      const res = await axios.get(`${backendUrl}/api/admin/get-singlemember`, {
-        params: { userAuthId },
-        withCredentials: true,
-      });
+      const res = await axiosInstance.get("/api/admin/get-singlemember", { params: { userAuthId } })
       if (res.data.success) {
         setSelectedMember(res.data.member);
       } else {
@@ -61,7 +56,8 @@ const SingleMember = () => {
             <MemberInfoCard member={selectedMember} />
             <hr />
             <ActionButtons
-              member={selectedMember} getSingleMember={getSingleMember} />
+              member={selectedMember} 
+              getSingleMember={getSingleMember} />
             <hr />
             <MembershipInfo member={selectedMember} />
           </>

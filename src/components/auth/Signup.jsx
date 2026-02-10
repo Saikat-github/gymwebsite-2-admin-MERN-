@@ -1,35 +1,33 @@
-import { useState, useContext, useRef, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import { Loader2 } from 'lucide-react'
-import GoogleLogo from "../../assets/google2.svg";
-import { AuthContext } from "../../context/AuthContext";
+import { AuthContext } from '../../context/AuthContext';
 
 
-
-const Signup = ({ navigateTo, getAllAdmins}) => {
+const Signup = ({ getAllAdmins }) => {
     const [email, setEmail] = useState("");
     const [showOTPInput, setShowOTPInput] = useState(false);
     const [loader, setLoader] = useState(false);
     const [cooldown, setCooldown] = useState(0);
 
+    const { axiosInstance } = useContext(AuthContext);
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const navigate = useNavigate();
-    const { backendUrl } = useContext(AuthContext);
 
-
-
-    const handleSendOTP = async (data) => {
+    const handleSendOTP = async (e) => {
+        e.preventDefault();
         if (cooldown > 0) return toast.warn(`Please wait ${cooldown}s before resending`);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return toast.error("Please enter a valid email");
+        }
+
         try {
             setLoader(true);
-            const res = await axios.post(backendUrl + '/api/admin/signup-sendotp', { email: data.email }, { withCredentials: true});
+            const res = await axiosInstance.post('/api/admin/signup-sendotp', { email })
             if (res.data.success) {
-                setEmail(data.email)
                 setShowOTPInput(true);
-                setCooldown(30); 
+                setCooldown(30);
+                toast.success(res.data.message);
             } else {
                 toast.error(res.data.message);
             }
@@ -42,15 +40,11 @@ const Signup = ({ navigateTo, getAllAdmins}) => {
     };
 
 
-
     const onSubmit = async (data) => {
         try {
             setLoader(true);
 
-            const response = await axios.post(backendUrl + '/api/admin/signup', { ...data, email }, {
-                withCredentials: true,
-            });
-
+            const response = await axiosInstance.post('/api/admin/signup-verifyotp', { ...data, email })
             if (response.data.success) {
                 toast.success(response.data.message);
                 getAllAdmins()
@@ -63,6 +57,7 @@ const Signup = ({ navigateTo, getAllAdmins}) => {
         } finally {
             setLoader(false);
             reset();
+            setShowOTPInput(false);
         }
     };
 
@@ -83,22 +78,15 @@ const Signup = ({ navigateTo, getAllAdmins}) => {
                 !showOTPInput
                     ?
                     <>
-                        <form onSubmit={handleSubmit(handleSendOTP)} className='flex flex-col gap-4 mt-4'>
+                        <form onSubmit={handleSendOTP} className='flex flex-col gap-4 mt-4'>
                             <input
                                 type="email"
                                 className="bg-gray-800 rounded px-3 py-2 w-full outline-none"
                                 placeholder="Enter email to verify"
-                                {...register("email", {
-                                    required: "Please enter email",
-                                    pattern: {
-                                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                        message: "Please enter a valid email address",
-                                    },
-                                })}
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
                             />
-                            {errors.email && (
-                                <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
-                            )}
                             <button
                                 disabled={loader}
                                 className={`cursor-pointer bg-orange-600 text-center w-full rounded-sm py-2 hover:opacity-80 transition-all duration-300 ${loader && "bg-opacity-85"
@@ -160,7 +148,7 @@ const Signup = ({ navigateTo, getAllAdmins}) => {
                         </form>
                         <button
                             disabled={cooldown > 0}
-                            onClick={() => setShowOTPInput(false)} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
+                            onClick={handleSendOTP} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
                         </button>
                     </>
 

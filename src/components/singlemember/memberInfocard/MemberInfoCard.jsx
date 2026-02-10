@@ -52,8 +52,8 @@ const MemberInfoCard = ({ member }) => {
       {/* membership Info */}
       <div className=" rounded-lg p-4 space-y-2">
         <h3 className="font-semibold mb-2 flex items-center gap-2"><BadgeCheck size={18} className='text-orange-600' /> Current Plan</h3>
-        <p>Membership Status : {member.membership.status.toUpperCase()}</p>
-        <p>Plan : {member.membership.planType}</p>
+        <p className='capitalize'>Membership Status : {member.membership.status}</p>
+        <p className='capitalize'>Plan : {member.membership.planType}</p>
         <p>Last Payment : {member.membership.lastPaymentDate && formatDate(member.membership.lastPaymentDate)}</p>
         <p>End Date : {member.membership.endDate && formatDate(member.membership.endDate)}</p>
       </div>

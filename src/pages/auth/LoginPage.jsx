@@ -24,7 +24,7 @@ const LoginPage = () => {
     }
 
     return (
-        <div className="pt-16 flex justify-center">
+        <div className="py-20 flex justify-center">
             <Login navigateTo={from} />
         </div>
 

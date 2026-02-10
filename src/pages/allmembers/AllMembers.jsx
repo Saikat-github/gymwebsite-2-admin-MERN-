@@ -1,11 +1,7 @@
-import {
-    Loader2
-} from "lucide-react";
 import { useState, useContext } from "react";
 import { toast } from 'react-toastify'
 import { AuthContext } from "../../context/AuthContext";
 import { getStartEndDate } from "../../utils/utilFunctions";
-import axios from "axios";
 import { useEffect } from "react";
 import SingleMember from "./SingleMember";
 import SearchMember from "./SearchMember";
@@ -22,25 +18,29 @@ export default function AllMembers() {
     const [cursor, setCursor] = useState(null);
     const [hasNextPage, setHasNextPage] = useState(false);
 
-    const { dateFilter, setDateFilter, backendUrl, members, setMembers } = useContext(AuthContext);
+    const { dateFilter, setDateFilter, members, setMembers, axiosInstance } = useContext(AuthContext);
 
 
-    const getAllMembers = async () => {
+    const getAllMembers = async (resetPagination = false) => {
         try {
             setLoader(true);
             const { startDate, endDate } = getStartEndDate(dateFilter);
-            const res = await axios.get(backendUrl + '/api/admin/all-members', {
+
+            const currentCursor = resetPagination ? null : cursor;
+            const res = await axiosInstance.get('/api/admin/all-members', {
                 params: {
                     name: search,
                     startDate,
                     endDate,
                     statusFilter,
-                    cursor
-                },
-                withCredentials: true,
+                    cursor: currentCursor
+                }
             })
             if (res.data.success) {
-                setMembers(cursor ? [...members, ...res.data.members] : res.data.members)
+                setMembers(prev =>
+                    resetPagination || !currentCursor
+                        ? res.data.members
+                        : [...prev, ...res.data.members])
                 setCursor(res.data.nextCursor);
                 setHasNextPage(res.data.hasNextPage);
             } else {
@@ -57,7 +57,7 @@ export default function AllMembers() {
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            getAllMembers();
+            getAllMembers(true);
         }, 500); // 500ms debounce delay
 
         return () => clearTimeout(delayDebounceFn); // Cleanup the timeout on dependency change
@@ -90,9 +90,9 @@ export default function AllMembers() {
                 )}
                 {/* Loader */}
                 {loader && <>
-                <MemberCardSkeleton />
-                <MemberCardSkeleton />
-                <MemberCardSkeleton />
+                    <MemberCardSkeleton />
+                    <MemberCardSkeleton />
+                    <MemberCardSkeleton />
                 </>}
             </div>
 
@@ -100,8 +100,8 @@ export default function AllMembers() {
             {hasNextPage && (
                 <button
                     disabled={loader}
-                    className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
-                    onClick={() => getAllMembers()}
+                    className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded-full mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
+                    onClick={() => getAllMembers(false)}
                 >
                     {loader ? "Loading..." : "Load More"}
                 </button>

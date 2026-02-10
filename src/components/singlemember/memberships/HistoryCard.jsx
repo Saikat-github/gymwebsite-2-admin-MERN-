@@ -59,7 +59,7 @@ const HistoryCard = ({ payment, name }) => {
   return (
     <div className="rounded bg-slate-800 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-slate-100">Plan: {payment?.planType.toUpperCase()}</h2>
+        <h2 className="text-lg font-semibold text-slate-100 capitalize">Plan : {payment?.planType}</h2>
         <span className={`px-3 py-1 rounded-full text-xs font-medium ${payment?.planStatus === "active"
           ? "bg-green-700 text-white"
           : "bg-red-700 text-white"

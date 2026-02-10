@@ -3,20 +3,18 @@ import { toast } from "react-toastify";
 import { useContext, useState } from "react";
 import { Loader2, LogIn, Power } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
-import axios from 'axios'
 
 
-
-const Logout = ({ isAuthenticated, setMobileMenuOpen }) => {
+const Logout = ({ setMobileMenuOpen }) => {
     const [loader, setLoader] = useState(false);
-    const { backendUrl, user, clearAuthState } = useContext(AuthContext);
+    const { user, clearAuthState, axiosInstance } = useContext(AuthContext);
 
 
     const navigate = useNavigate()
     const handleLogout = async () => {
         try {
             setLoader(true);
-            const { data } = await axios.get(backendUrl + "/api/admin/logout", { withCredentials: true })
+            const { data } = await axiosInstance.get("/api/admin/logout")
             if (data.success) {
                 await clearAuthState()
                 navigate('/admin/login');

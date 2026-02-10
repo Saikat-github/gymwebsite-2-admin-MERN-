@@ -1,12 +1,9 @@
-import React from 'react';
 import { ShieldCheck, Loader2 } from 'lucide-react';
 import { formatDate } from '../../utils/utilFunctions';
 
 
 
 const AllAdmins = ({ admins, loader, removeAdmin }) => {
-
-
 
   if (loader) {
     return <Loader2 className='w-6 animate-spin mx-auto' />

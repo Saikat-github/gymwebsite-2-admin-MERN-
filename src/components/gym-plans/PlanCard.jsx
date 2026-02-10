@@ -1,12 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react';
 
 
-
-const capitalizeFirstLetter = str =>
-    str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
-
-
-
 const PlanCard = ({ plan, onEdit, onDelete }) => {
     return (
         <div className={`relative bg-slate-800 rounded-lg p-5 shadow-md max-sm:text-xs`}>
@@ -19,7 +13,7 @@ const PlanCard = ({ plan, onEdit, onDelete }) => {
                 </button>
             </div>
             <div className='space-y-3 sm:space-y-6'>
-                <h3 className=" font-bold text-lg text-orange-500 mb-1">{capitalizeFirstLetter(plan?.title)}</h3>
+                <h3 className=" font-bold text-lg text-orange-500 mb-1 capitalize">{plan?.title}</h3>
                 <p className=" text-gray-200 mb-1">Price : ₹{plan?.price}</p>
                 <p className=" text-gray-200 mb-2">Duration : {plan?.duration} days</p>
                 <p className=" text-gray-200 mb-2">No of Times Choosen : {plan?.noOfChosen} </p>
@@ -28,7 +22,7 @@ const PlanCard = ({ plan, onEdit, onDelete }) => {
                     </p>
                 )}
                 <ul className="text-sm text-gray-200">
-                    {plan?.features.map((feature, i) => (
+                    {plan?.features?.map((feature, i) => (
                         <li key={i}>- {feature}</li>
                     ))}
                 </ul>

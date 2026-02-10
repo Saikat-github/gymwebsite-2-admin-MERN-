@@ -5,8 +5,6 @@ import { formatDate } from '../../utils/utilFunctions';
 
 
 
-
-
 const SinglePayment = ({ payment }) => {
   const navigate = useNavigate();
 
@@ -18,9 +16,10 @@ const SinglePayment = ({ payment }) => {
     }
   };
 
+
   return (
-    <div className="bg-slate-900 p-5 rounded-xl shadow-md flex flex-col sm:flex-row gap-2 sm:gap-6 max-sm:items-center justify-between max-w-xl text-sm">
-      <div className="flex flex-col gap-3 justify-between text-sm text-gray-300">
+    <div className="bg-slate-900 p-5 rounded-xl shadow-md flex flex-col sm:flex-row gap-2 sm:gap-6 max-sm:items-center justify-between max-w-xl">
+      <div className="flex flex-col gap-3 justify-between max-sm:text-xs text-gray-300">
         <div className='space-y-1'>
           <h2 className="text-xl font-bold text-orange-600">₹{payment.amount} | {payment.planType}</h2>
           <p className="">Payment Date: {formatDate(payment.createdAt)}</p>

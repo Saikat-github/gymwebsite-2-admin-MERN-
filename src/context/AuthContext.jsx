@@ -14,36 +14,37 @@ const AuthContextProvider = ({ children }) => {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [loader, setLoader] = useState(true);
   const [plans, setPlans] = useState([]);
-  const [popularPlan, setPopularPlan] = useState([]);
+  const [popularPlan, setPopularPlan] = useState(null);
   const [members, setMembers] = useState([]);
   const [dashData, setDashData] = useState({});
   const [users, setUsers] = useState([])
   const [dateFilter, setDateFilter] = useState();
   const [dayPasses, setDayPasses] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [savedSchedule, setSavedSchedule] = useState({});
   const [scheduleId, setScheduleId] = useState(null);
 
 
   const backendUrl = conf.backendUrl;
 
+  console.log("re-rendering")
   // Create axios instance with default config
   const axiosInstance = useMemo(() => {
     return axios.create({
       baseURL: backendUrl,
       withCredentials: true,
-      timeout: 10000, // 10 second timeout
+      timeout: 20000, // 20 second timeout
     });
   }, [backendUrl]);
 
 
-    // Add error interceptor for better error handling
+  // Add error interceptor for better error handling
   useEffect(() => {
     const interceptor = axiosInstance.interceptors.response.use(
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
           setUser(null);
-          setProfileData(null);
         }
         return Promise.reject(error);
       }
@@ -82,12 +83,12 @@ const AuthContextProvider = ({ children }) => {
         return false;
       }
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(error.response?.data?.message || "Authentication failed")
       return false;
     } finally {
       setLoader(false);
     }
-  }, [])
+  }, [axiosInstance])
 
 
   const clearAuthState = useCallback(() => {
@@ -100,6 +101,7 @@ const AuthContextProvider = ({ children }) => {
     setDashData({});
     setUsers([]);
     setDayPasses([]);
+    setPayments([])
     setSavedSchedule({});
     setScheduleId(null);
   }, []);
@@ -122,30 +124,25 @@ const AuthContextProvider = ({ children }) => {
         }
       } else {
         toast.error(result.data.message || "Failed to load plans");
-        setPlans([]);
-        setPopularPlan(null);
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      console.error("Failed to load plans:", error);
     }
-  }, [])
+  }, [axiosInstance])
 
 
   const loadFirstSchedule = useCallback(async () => {
     try {
       const response = await axiosInstance.get("/api/admin/get-schedule");
       if (response.data.success) {
-        const { createdAt, updatedAt, _v, _id, timezone, ...rest } = response.data.schedule
+        const { createdAt, updatedAt, __v, _id, timezone, ...rest } = response.data.schedule
         setSavedSchedule(rest)
         setScheduleId(_id)
-      } else {
-        setSavedSchedule({})
-        setScheduleId(null);
       }
     } catch (error) {
-      toast.error("Something went wrong")
+      console.error("Failed to load schedule:", error);
     }
-  }, [])
+  }, [axiosInstance])
 
 
 
@@ -156,24 +153,24 @@ const AuthContextProvider = ({ children }) => {
         setDashData(res.data.dashData || {});
       } else {
         toast.error(res.data.message || "Failed to load dashboard data");
-        setDashData({});
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      console.error("Failed to load dashboard data:", error);
     }
-  }, [])
+  }, [axiosInstance])
 
 
 
 
   useEffect(() => {
     checkAuthStatus();
-  }, [])
+  }, [checkAuthStatus])
 
 
 
-const value = useMemo(() => ({
+  const value = useMemo(() => ({
     //config
+    axiosInstance,
     backendUrl,
 
     //auth state
@@ -195,6 +192,7 @@ const value = useMemo(() => ({
     savedSchedule,
     scheduleId,
     dayPasses,
+    payments,
 
     // Setters
     setMembers,
@@ -204,6 +202,7 @@ const value = useMemo(() => ({
     setScheduleId,
     setDayPasses,
     setDashData,
+    setPayments,
 
     // Actions
     checkAuthStatus,
@@ -212,6 +211,7 @@ const value = useMemo(() => ({
     getDashData,
     clearAuthState
   }), [
+    axiosInstance,
     backendUrl,
     user,
     isAdmin,
@@ -226,6 +226,7 @@ const value = useMemo(() => ({
     savedSchedule,
     scheduleId,
     dayPasses,
+    payments,
     checkAuthStatus,
     getAllPlans,
     loadFirstSchedule,

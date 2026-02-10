@@ -1,4 +1,4 @@
-import { User, Eye, Trash2 } from 'lucide-react';
+import { Eye, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../../utils/utilFunctions';
 

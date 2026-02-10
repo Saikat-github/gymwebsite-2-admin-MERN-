@@ -1,21 +1,22 @@
-import React, { useState } from "react";
+import { useContext, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
-import axios from 'axios'
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../../../context/AuthContext";
 
 
 
 
-const DeleteModal = ({ memberId, onClose, backendUrl }) => {
+const DeleteModal = ({ memberId, onClose }) => {
   const [loader, setLoader] = useState(false);
   const navigate = useNavigate()
 
+  const { axiosInstance } = useContext(AuthContext)
 
   const onConfirm = async () => {
     try {
       setLoader(true);
-      const res = await axios.post(backendUrl + "/api/admin/delete-member", { memberId }, { withCredentials: true })
+      const res = await axiosInstance.post("/api/admin/delete-member", { memberId })
       if (res.data.success) {
         toast.success(res.data.message)
         navigate("/admin/members")

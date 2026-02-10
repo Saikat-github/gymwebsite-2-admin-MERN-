@@ -1,39 +1,46 @@
-import React, { useContext, useEffect, useState } from 'react'
-import axios from 'axios'
+import { useContext, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { AuthContext } from '../../context/AuthContext';
 
 
 
 const ForgetPasswordPage = () => {
-    const [email, setEmail] = React.useState('');
-    const [showOTPInput, setShowOTPInput] = React.useState(false);
+    const [email, setEmail] = useState('');
+    const [showOTPInput, setShowOTPInput] = useState(false);
     const [cooldown, setCooldown] = useState(0);
+    const [loader, setLoader] = useState(false);
 
-    const { backendUrl } = useContext(AuthContext);
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+    const { axiosInstance } = useContext(AuthContext);
+    const { register, handleSubmit, formState: { errors } } = useForm();
     const navigate = useNavigate();
 
-    const handleSendOTP = async (data) => {
+    const handleSendOTP = async (e) => {
+        e.preventDefault(); // Prevent form submission
         if (cooldown > 0) return toast.warn(`Please wait ${cooldown}s before resending`);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return toast.error("Please enter a valid email");
+        }
 
         try {
-            const res = await axios.post(backendUrl + '/api/admin/forgot-password', data);
+            setLoader(true);
+            const res = await axiosInstance.post('/api/admin/forgot-password', { email })
             if (res.data.success) {
-                setEmail(data.email);
-                toast.success(res.data.message);
                 setShowOTPInput(true);
-                setCooldown(60);
+                setCooldown(10);
+                toast.success(res.data.message);
             } else {
                 toast.error(res.data.message);
             }
-        } catch (err) {
-            toast.error(err.response?.data || 'An error occurred');
+        } catch (error) {
+            console.log(error)
+            toast.error(error.response?.data || 'An error occurred');
+        } finally {
+            setLoader(false)
         }
     };
-
 
 
     const handleResetPassword = async (data) => {
@@ -44,9 +51,10 @@ const ForgetPasswordPage = () => {
         }
 
         try {
-            const res = await axios.post(backendUrl + '/api/admin/reset-password', {
+            setLoader(true)
+            const res = await axiosInstance.post('/api/admin/reset-password', {
                 newPassword, otp, email
-            });
+            })
             if (res.data.success) {
                 toast.success(res.data.message);
                 // Redirect to login after 2 seconds
@@ -54,16 +62,16 @@ const ForgetPasswordPage = () => {
                     window.location.href = '/admin/login';
                 }, 1000);
             } else {
-                console.log(res.data)
                 res.data?.errors ? toast.error(res.data.errors[0].msg) : toast.error(res.data.message);
 
             }
         } catch (err) {
             console.log(err)
             toast.error(err.response?.data || 'An error occurred');
+        } finally {
+            setLoader(false)
         }
     };
-
 
 
     useEffect(() => {
@@ -76,33 +84,30 @@ const ForgetPasswordPage = () => {
 
 
     return (
-        <div className='py-12'>
-            <div className="max-w-80 mx-auto p-6 border rounded-lg shadow-lg text-sm">
+        <div className='py-20'>
+            <div className="max-w-80 mx-auto p-6 border rounded-lg text-sm">
                 <h2 className="text-2xl font-bold mb-6 text-center">Reset Password</h2>
 
                 {!showOTPInput ? (
-                    <form onSubmit={handleSubmit(handleSendOTP)} className='text-sm space-y-4'>
-                        <div className="mb-4">
-                            <label className="block  mb-2">Email Address</label>
-                            <input
-                                placeholder='abc@email.com'
-                                type="email"
-                                className="bg-gray-800 rounded px-3 py-2 w-full outline-none"
-                                {...register("email", {
-                                    required: "Please enter your email",
-                                    pattern: {
-                                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                        message: "Please enter a valid email address",
-                                    },
-                                })}
-                            />
-                        </div>
+                    <form onSubmit={handleSendOTP} className='flex flex-col gap-4 mt-4'>
+                        <input
+                            type="email"
+                            className="bg-gray-800 rounded px-3 py-2 w-full outline-none"
+                            placeholder="Enter email to verify"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
                         <button
-                            disabled={isSubmitting}
-                            type="submit"
-                            className="cursor-pointer hover:opacity-80 text-center w-full bg-orange-600 rounded-sm py-1 hover:bg-opacity-85 transition-all duration-300 flex justify-center items-center"
+                            disabled={loader}
+                            className={`cursor-pointer bg-orange-600 text-center w-full rounded-sm py-2 hover:opacity-80 transition-all duration-300 ${loader && "bg-opacity-85"
+                                } flex justify-center items-center`}
                         >
-                            {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
+                            {loader ? (
+                                <Loader2 className="w-4 animate-spin" />
+                            ) : (
+                                "Send OTP"
+                            )}
                         </button>
                         <p className='text-sm text-center mt-2 text-indigo-700 cursor-pointer font-medium hover:underline' onClick={() => navigate("/admin/login")}>Back to Login</p>
                     </form>
@@ -159,22 +164,21 @@ const ForgetPasswordPage = () => {
                                 )}
                             </div>
                             <button
-                                disabled={isSubmitting}
+                                disabled={loader}
                                 type="submit"
                                 className="text-center w-full bg-orange-600 rounded-sm py-2 hover:bg-opacity-85 transition-all duration-300 flex justify-center items-center cursor-pointer hover:opacity-80"
                             >
-                                {isSubmitting ? 'Resetting Password...' : 'Reset Password'}
+                                {loader ? 'Loading...' : 'Reset Password'}
                             </button>
                         </form>
                         <button
                             disabled={cooldown > 0}
-                            onClick={() => setShowOTPInput(false)} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
+                            onClick={handleSendOTP} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
                         </button>
                     </>
                 )}
-
             </div>
-        </div>
+        </div >
     )
 }
 

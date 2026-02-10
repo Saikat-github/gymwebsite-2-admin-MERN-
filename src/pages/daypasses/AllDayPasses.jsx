@@ -1,11 +1,7 @@
-import {
-    Loader2
-} from "lucide-react";
 import { useState, useContext } from "react";
 import { toast } from 'react-toastify'
 import { AuthContext } from "../../context/AuthContext";
 import { getStartEndDate } from "../../utils/utilFunctions";
-import axios from "axios";
 import { useEffect } from "react";
 import SingleDayPass from "./SingleDayPass";
 import SearchDayPass from "./SearchDayPass";
@@ -20,24 +16,28 @@ export default function AllDayPasses() {
     const [hasNextPage, setHasNextPage] = useState(false);
     const [search, setSearch] = useState("");
 
-    const { dateFilter, setDateFilter, backendUrl, dayPasses, setDayPasses } = useContext(AuthContext);
+    const { dateFilter, setDateFilter, dayPasses, setDayPasses, axiosInstance } = useContext(AuthContext);
 
 
-    const getAllDayPasses = async () => {
+    const getAllDayPasses = async (resetPagination = false) => {
         try {
             setLoader(true);
             const { startDate, endDate } = getStartEndDate(dateFilter);
-            const res = await axios.get(backendUrl + '/api/admin/all-dayPasses', {
+
+            const currentCursor = resetPagination ? null : cursor;
+            const res = await axiosInstance.get('/api/admin/all-dayPasses', {
                 params: {
                     search,
                     startDate,
                     endDate,
-                    cursor
-                },
-                withCredentials: true,
+                    cursor: currentCursor
+                }
             })
             if (res.data.success) {
-                setDayPasses(cursor ? [...dayPasses, ...res.data.dayPasses] : res.data.dayPasses)
+                setDayPasses(prev =>
+                    resetPagination || !currentCursor
+                        ? res.data.dayPasses
+                        : [...prev, ...res.data.dayPasses])
                 setCursor(res.data.nextCursor);
                 setHasNextPage(res.data.hasNextPage);
             } else {
@@ -54,7 +54,7 @@ export default function AllDayPasses() {
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            getAllDayPasses();
+            getAllDayPasses(true);
         }, 500); // 500ms debounce delay
 
         return () => clearTimeout(delayDebounceFn); // Cleanup the timeout on dependency change
@@ -65,7 +65,6 @@ export default function AllDayPasses() {
     return (
         <div className="px-2 sm:px-6 py-4 space-y-2">
             <h1 className="text-3xl font-bold text-center mb-8">All Day Passes</h1>
-
 
             {/* Search */}
             <SearchDayPass
@@ -80,7 +79,7 @@ export default function AllDayPasses() {
             {/* dayPasses List */}
             <div className="flex flex-col items-center gap-4">
                 {dayPasses?.length > 0 && (
-                    dayPasses.map((dayPass) => (
+                    dayPasses.map((dayPass, idx) => (
                         <SingleDayPass
                             key={dayPass._id}
                             dayPass={dayPass}
@@ -95,13 +94,12 @@ export default function AllDayPasses() {
                 </>}
             </div>
 
-
             {/* Load More Button */}
             {hasNextPage && (
                 <button
                     disabled={loader}
                     className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
-                    onClick={() => getAllDayPasses()}
+                    onClick={() => getAllDayPasses(false)}
                 >
                     {loader ? "Loading..." : "Load More"}
                 </button>

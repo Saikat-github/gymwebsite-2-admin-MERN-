@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Dot } from 'lucide-react'
 
@@ -9,31 +8,31 @@ const SingleMember = ({ member }) => {
     <Link
       key={member._id}
       to={`/admin/members/${member.userAuthId}`}
-      className="bg-gray-900 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden flex items-center p-4 gap-10 text-gray-200 hover:opacity-90"
+      className="bg-gray-900 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden flex items-center p-4 gap-6 text-gray-200 hover:opacity-90 max-sm:text-xs text-sm"
     >
       {/* Profile Section */}
       <div className="flex flex-col items-center">
         <img
           src={member?.personalInfo?.imageUrl}
           alt={member.personalInfo.name}
-          className="w-20 h-20 object-cover rounded-full border-2 border-orange-600"
+          className="w-20 h-20 object-cover rounded-full shadow-xl shadow-white/10 border border-gray-600"
         />
       </div>
 
       {/* Info Section */}
-      <div className="flex flex-col justify-center flex-1 text-gray-300 text-sm">
+      <div className="flex flex-col justify-center flex-1 text-gray-300">
         <h2 className="text-lg font-semibold">{member.personalInfo.name}</h2>
         <p className="mb-2">DoB : {new Date(member.personalInfo.dob).toLocaleDateString("en-GB")}</p>
         <p
-          className={`flex items-center gap-1 text-center text-xs rounded-full ${member.membership.status === "active"
+          className={`flex items-center gap-1 text-center rounded-full capitalize ${member.membership.status === "active"
             ? " text-green-400"
-            : " text-red-400"
+            : " text-red-500"
             }`}
         >
-          {member.membership.status.toUpperCase()}
+          {member.membership.status}
         </p>
-        <p className="flex items-center gap-2 hover:underline mt-2">
-          View Details <ArrowRight className="text-orange-600" />
+        <p className="flex items-center gap-2 bg-gray-800 px-2 py-0.5 rounded-full">
+          View Details <ArrowRight className="w-4" />
         </p>
       </div>
     </Link>

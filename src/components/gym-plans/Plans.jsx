@@ -4,7 +4,6 @@ import PlanCard from './PlanCard';
 import PlanForm from './PlanForm';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../../context/AuthContext';
-import axios from 'axios'
 
 
 
@@ -14,14 +13,14 @@ const Plans = () => {
   const [currentPlan, setCurrentPlan] = useState(null);
   const [loader, setLoader] = useState(false);
 
-  const { getAllPlans, plans, backendUrl } = useContext(AuthContext);
+  const { getAllPlans, plans, axiosInstance } = useContext(AuthContext);
 
 
   const handleAdd = useCallback(() => {
     setCurrentPlan(null);
     setModalOpen(true);
   }, []);
-  
+
 
   const handleEdit = useCallback((plan) => {
     setCurrentPlan(plan);
@@ -33,12 +32,8 @@ const Plans = () => {
     try {
       setLoader(true);
       if (window.confirm(`Are you sure, you want to delete ${plan.title} plan?`)) {
-        const response = await axios.post(backendUrl + "/api/admin/delete-plan",
-          { planId: plan._id },
-          {
-            withCredentials: true
-          }
-        );
+        const response = await axiosInstance.post("/api/admin/delete-plan",
+          { planId: plan._id })
         console.log(response.data);
         if (response.data.success) {
           toast.success(response.data.message);
@@ -68,15 +63,11 @@ const Plans = () => {
       let response;
 
       if (currentPlan) {
-        response = await axios.put(backendUrl + "/api/admin/update-plan",
-          { ...data, features: featuresArray, planId: currentPlan._id }, {
-          withCredentials: true
-        });
+        response = await axiosInstance.put("/api/admin/update-plan",
+          { ...data, features: featuresArray, planId: currentPlan._id })
       } else {
-        response = await axios.post(backendUrl + "/api/admin/add-plan",
-          { ...data, features: featuresArray }, {
-          withCredentials: true
-        });
+        response = await axiosInstance.post("/api/admin/add-plan",
+          { ...data, features: featuresArray })
       }
       if (response.data.success) {
         toast.success(response.data.message);
@@ -92,15 +83,6 @@ const Plans = () => {
       setLoader(false);
     }
   }, [currentPlan]);
-
-
-
-
-  if (loader) {
-    return <div className="bg-slate-900 rounded-xl p-6 shadow-lg max-sm:text-sm">
-      <Loader2 className='animate-spin w-6 mx-auto' />
-    </div>
-  }
 
 
 

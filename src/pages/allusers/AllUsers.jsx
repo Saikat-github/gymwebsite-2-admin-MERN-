@@ -2,18 +2,16 @@ import { useState, useContext } from "react";
 import { toast } from 'react-toastify'
 import { AuthContext } from "../../context/AuthContext";
 import { getStartEndDate } from "../../utils/utilFunctions";
-import axios from "axios";
 import { useEffect } from "react";
 import SingleUser from "./SingleUser";
 import SearchUser from "./SearchUser";
 import { ConfirmationModal, UserCardSkeleton } from "../../components";
-import { Loader2 } from "lucide-react";
 
 
 
 
 export default function AllUsers() {
-    const { backendUrl, users, setUsers, dateFilter, setDateFilter, } = useContext(AuthContext);
+    const { users, setUsers, dateFilter, setDateFilter, axiosInstance } = useContext(AuthContext);
     const [search, setSearch] = useState("");
     const [loader, setLoader] = useState(false);
     const [cursor, setCursor] = useState(null);
@@ -25,12 +23,9 @@ export default function AllUsers() {
     const deleteAccount = async (userId) => {
         try {
             setLoader(true);
-            const { data } = await axios.post(backendUrl + '/api/admin/delete-user', {
+            const { data } = await axiosInstance.post('/api/admin/delete-user', {
                 userId
-            },
-                {
-                    withCredentials: true
-                });
+            })
             if (data.success) {
                 toast.success(data.message);
                 setIsOpen(false);
@@ -49,21 +44,25 @@ export default function AllUsers() {
 
 
 
-    const getAllUsers = async () => {
+    const getAllUsers = async (resetPagination = false) => {
         try {
             setLoader(true);
             const { startDate, endDate } = getStartEndDate(dateFilter);
-            const res = await axios.get(backendUrl + '/api/admin/all-users', {
+
+            const currentCursor = resetPagination ? null : cursor;
+            const res = await axiosInstance.get('/api/admin/all-users', {
                 params: {
                     search,
                     startDate,
                     endDate,
-                    cursor
-                },
-                withCredentials: true,
+                    cursor: currentCursor
+                }
             })
             if (res.data.success) {
-                setUsers(prev => cursor ? [...prev, ...res.data.users] : res.data.users)
+                setUsers(prev =>
+                    resetPagination || !currentCursor
+                        ? res.data.users
+                        : [...prev, ...res.data.users])
                 setCursor(res.data.nextCursor);
                 setHasNextPage(res.data.hasNextPage);
             } else {
@@ -80,7 +79,7 @@ export default function AllUsers() {
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            getAllUsers()
+            getAllUsers(true)
         }, 500);
 
         return () => clearTimeout(delayDebounceFn);
@@ -91,8 +90,14 @@ export default function AllUsers() {
     return (
         <div className="px-2 sm:px-10 py-4 space-y-4">
             <h1 className="text-3xl font-bold text-center mb-8">Registered Accounts</h1>
+
             {/* Search and Time Filter */}
-            <SearchUser search={search} setSearch={setSearch} dateFilter={dateFilter} setDateFilter={setDateFilter} loader={loader} />
+            <SearchUser
+                search={search}
+                setSearch={setSearch}
+                dateFilter={dateFilter}
+                setDateFilter={setDateFilter} loader={loader}
+            />
 
             <hr className="text-slate-400" />
 
@@ -100,32 +105,39 @@ export default function AllUsers() {
             <div className="grid grid-cols-1 gap-4">
                 {users.length > 0 && (
                     users.map((user) => (
-                        <SingleUser user={user} key={user._id} setIsOpen={setIsOpen} setUserId={setUserId} />
+                        <SingleUser
+                            user={user}
+                            key={user._id}
+                            setIsOpen={setIsOpen}
+                            setUserId={setUserId}
+                        />
                     ))
-                ) }
+                )}
 
-                 {loader && <>
-                 <UserCardSkeleton />
-                 <UserCardSkeleton />
-                 <UserCardSkeleton />
-                 </>}
+                {loader && <>
+                    <UserCardSkeleton />
+                    <UserCardSkeleton />
+                    <UserCardSkeleton />
+                </>}
             </div>
 
-            <ConfirmationModal
-                isOpen={isOpen}
-                message="account"
-                onConfirm={() => deleteAccount(userId)}
-                onCancel={() => setIsOpen(false)}
-                loader={loader}
-            />
-
+            {
+                isOpen
+                &&
+                <ConfirmationModal
+                    message="account"
+                    onConfirm={() => deleteAccount(userId)}
+                    onCancel={() => setIsOpen(false)}
+                    loader={loader}
+                />
+            }
 
             {/* Load More Button */}
             {hasNextPage && (
                 <button
                     disabled={loader}
                     className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
-                    onClick={() => getAllUsers()}
+                    onClick={() => getAllUsers(false)}
                 >
                     {loader ? "Loading..." : "Load More"}
                 </button>
