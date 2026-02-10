@@ -26,8 +26,7 @@ const AuthContextProvider = ({ children }) => {
 
 
   const backendUrl = conf.backendUrl;
-
-  console.log("re-rendering")
+  
   // Create axios instance with default config
   const axiosInstance = useMemo(() => {
     return axios.create({
