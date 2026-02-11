@@ -4,6 +4,7 @@ import { ArrowRight, Dot } from 'lucide-react'
 
 
 const SingleMember = ({ member }) => {
+  console.log(member)
   return (
     <Link
       key={member._id}

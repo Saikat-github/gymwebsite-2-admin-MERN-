@@ -26,7 +26,7 @@ const Signup = ({ getAllAdmins }) => {
             const res = await axiosInstance.post('/api/admin/signup-sendotp', { email })
             if (res.data.success) {
                 setShowOTPInput(true);
-                setCooldown(30);
+                setCooldown(60);
                 toast.success(res.data.message);
             } else {
                 toast.error(res.data.message);

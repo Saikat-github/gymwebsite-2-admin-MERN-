@@ -29,7 +29,7 @@ const ForgetPasswordPage = () => {
             const res = await axiosInstance.post('/api/admin/forgot-password', { email })
             if (res.data.success) {
                 setShowOTPInput(true);
-                setCooldown(10);
+                setCooldown(60);
                 toast.success(res.data.message);
             } else {
                 toast.error(res.data.message);
