@@ -175,10 +175,10 @@ const ForgetPasswordPage = () => {
                             disabled={cooldown > 0}
                             onClick={handleSendOTP} className='text-xs mt-2 text-indigo-700 cursor-pointer hover:underline'>Resend OTP in {cooldown}s
                         </button>
-                        <br />
-                        <button className='text-xs mt-2 text-indigo-700 cursor-pointer hover:underline' onClick={() => navigate("/admin/login")}>Back to Login</button>
                     </>
                 )}
+                <br />
+                <button className='text-xs mt-2 text-indigo-700 cursor-pointer hover:underline' onClick={() => navigate("/admin/login")}>Back to Login</button>
             </div>
         </div >
     )
