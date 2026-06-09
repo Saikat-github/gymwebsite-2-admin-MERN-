@@ -12,7 +12,7 @@ const SingleMember = () => {
   const { userAuthId } = useParams();
   const { members, axiosInstance } = useContext(AuthContext);
   const [selectedMember, setSelectedMember] = useState(members.find(m => m.userAuthId === userAuthId) || null);
-  
+
 
   const getSingleMember = async () => {
     try {
@@ -51,18 +51,21 @@ const SingleMember = () => {
   return (
     <div className="min-h-screen sm:py-10 sm:px-6">
       <div className="max-w-4xl mx-auto bg-slate-900 rounded-2xl p-6 shadow-lg space-y-10 md:space-y-16 max-sm:text-sm">
-        {selectedMember ?
-          <>
-            <MemberInfoCard member={selectedMember} />
-            <hr />
-            <ActionButtons
-              member={selectedMember} 
-              getSingleMember={getSingleMember} />
-            <hr />
-            <MembershipInfo member={selectedMember} />
-          </>
-          :
-          <p className='my-20 text-center text-gray-400'>No member found!</p>
+        {
+          selectedMember
+            ?
+            <>
+              <MemberInfoCard member={selectedMember} />
+              <hr />
+              <ActionButtons
+                member={selectedMember}
+                getSingleMember={getSingleMember}
+              />
+              <hr />
+              <MembershipInfo member={selectedMember} />
+            </>
+            :
+            <p className='my-20 text-center text-gray-400'>No member found!</p>
         }
       </div>
     </div>

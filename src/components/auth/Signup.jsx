@@ -15,7 +15,6 @@ const Signup = ({ getAllAdmins }) => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
     const handleSendOTP = async (e) => {
-        e.preventDefault();
         if (cooldown > 0) return toast.warn(`Please wait ${cooldown}s before resending`);
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return toast.error("Please enter a valid email");
@@ -52,12 +51,12 @@ const Signup = ({ getAllAdmins }) => {
                 toast.error(response.data.errors ? response.data.errors[0].msg : response.data.message);
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "Something went wrong");
-            console.error("Error:", error);
+            toast.error(error.response?.data?.message || "Something went wrong while verifying OTP");
         } finally {
             setLoader(false);
-            reset();
             setShowOTPInput(false);
+            reset();
+            setEmail("");
         }
     };
 
@@ -78,7 +77,7 @@ const Signup = ({ getAllAdmins }) => {
                 !showOTPInput
                     ?
                     <>
-                        <form onSubmit={handleSendOTP} className='flex flex-col gap-4 mt-4'>
+                        <div className='flex flex-col gap-4 mt-4'>
                             <input
                                 type="email"
                                 className="bg-gray-800 rounded px-3 py-2 w-full outline-none"
@@ -88,6 +87,7 @@ const Signup = ({ getAllAdmins }) => {
                                 required
                             />
                             <button
+                                onClick={handleSendOTP}
                                 disabled={loader}
                                 className={`cursor-pointer bg-orange-600 text-center w-full rounded-sm py-2 hover:opacity-80 transition-all duration-300 ${loader && "bg-opacity-85"
                                     } flex justify-center items-center`}
@@ -98,13 +98,14 @@ const Signup = ({ getAllAdmins }) => {
                                     "Send OTP"
                                 )}
                             </button>
-                        </form>
+                        </div>
                     </>
                     :
                     <>
                         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4">
                             <input
-                                type="number"
+                                type="text"
+                                inputMode="numeric"
                                 placeholder='Enter OTP'
                                 {...register('otp', {
                                     required: "Please enter OTP",
@@ -148,7 +149,7 @@ const Signup = ({ getAllAdmins }) => {
                         </form>
                         <button
                             disabled={cooldown > 0}
-                            onClick={handleSendOTP} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
+                            onClick={handleSendOTP} className='text-blue-700 hover:underline mt-2 cursor-pointer text-xs'>Resend OTP in {cooldown}s
                         </button>
                     </>
 

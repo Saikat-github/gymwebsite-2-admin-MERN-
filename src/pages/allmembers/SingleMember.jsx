@@ -4,7 +4,7 @@ import { ArrowRight, Dot } from 'lucide-react'
 
 
 const SingleMember = ({ member }) => {
-  console.log(member)
+
   return (
     <Link
       key={member._id}
@@ -21,18 +21,23 @@ const SingleMember = ({ member }) => {
       </div>
 
       {/* Info Section */}
-      <div className="flex flex-col justify-center flex-1 text-gray-300">
+      <div className="flex flex-col justify-center flex-1 text-gray-300 text-xs">
         <h2 className="text-lg font-semibold">{member.personalInfo.name}</h2>
         <p className="mb-2">DoB : {new Date(member.personalInfo.dob).toLocaleDateString("en-GB")}</p>
         <p
-          className={`flex items-center gap-1 text-center rounded-full capitalize ${member.membership.status === "active"
-            ? " text-green-400"
-            : " text-red-500"
-            }`}
+          className="flex items-center gap-1 text-center rounded-full capitalize"
         >
-          {member.membership.status}
+          {member?.membership?.endDate
+            ?
+            (
+              new Date(member.membership.endDate) > new Date()
+                ? <span className="text-green-400">Active</span>
+                : <span className="text-red-500">Expired</span>
+            )
+            : "No Membership"
+          }
         </p>
-        <p className="flex items-center gap-2 bg-gray-800 px-2 py-0.5 rounded-full">
+        <p className="flex items-center gap-2 bg-gray-800 px-2 py-0.5 rounded-full my-2">
           View Details <ArrowRight className="w-4" />
         </p>
       </div>

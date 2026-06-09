@@ -49,9 +49,12 @@ const Home = () => {
               {card.value}
             </div>
             {card.extra}
-            <p className="text-sm mt-2 text-gray-400 flex items-center gap-1">View Details <ArrowRight className='w-4' /></p>
+            <p className="text-sm mt-2 text-gray-400 flex items-center gap-1">
+              View Details <ArrowRight className='w-4' />
+            </p>
           </Link>
         ))}
+
       </div>
     </div>
   );

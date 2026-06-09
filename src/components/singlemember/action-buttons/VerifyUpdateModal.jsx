@@ -36,7 +36,7 @@ const VerifyUpdateModal = ({ member, onClose, getSingleMember }) => {
                 toast.error(res.data.message)
             }
         } catch (error) {
-            toast.error("An error occurred while updating");
+            toast.error(error?.response?.data?.message || "An error occurred while updating");
         } finally {
             setLoader(false);
         }
@@ -46,10 +46,9 @@ const VerifyUpdateModal = ({ member, onClose, getSingleMember }) => {
     if (loader) {
         return (
             <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center">
-                <div className="bg-slate-900 p-6 rounded-xl w-full max-w-md relative text-slate-300 space-y-4">
-                    <p className='text-center flex items-center justify-center gap-2'>
-                        <Loader2 className='w-5 animate-spin' />
-                        Processing...</p>
+                <div className="bg-slate-900 p-6 rounded-xl w-full max-w-md relative text-slate-400 space-y-4 flex items-center justify-center gap-2">
+                    <Loader2 className='w-5 animate-spin' />
+                    Processing...
                 </div>
             </div>
         )
@@ -68,30 +67,34 @@ const VerifyUpdateModal = ({ member, onClose, getSingleMember }) => {
                 </button>
                 <p className='text-center'>Or</p>
                 {
-                    member.membership && member.membership.status === "active"
+                    member?.membership?.endDate
                         ?
-                        <div className='flex flex-col gap-4 items-center bg-slate-800 rounded-lg p-2'>
-                            <h2 className=''>Update membership duration</h2>
-                            <div className='flex flex-col items-center gap-2'>
-                                <label>Enter number of days</label>
-                                <input
-                                    value={days}
-                                    type="number"
-                                    placeholder=''
-                                    className='px-4 py-2 bg-slate-700 outline-none text-sm w-24'
-                                    minLength={0}
-                                    onChange={(e) => setDays(e.target.value)}
-                                    required />
+                        new Date(member.membership.endDate) > new Date()
+                            ?
+                            <div className='flex flex-col gap-4 items-center bg-slate-800 rounded-lg p-2'>
+                                <h2 className=''>Update membership duration</h2>
+                                <div className='flex flex-col items-center gap-2'>
+                                    <label>Enter number of days</label>
+                                    <input
+                                        value={days}
+                                        type="number"
+                                        placeholder=''
+                                        className='px-4 py-2 bg-slate-700 outline-none text-sm w-24'
+                                        minLength={0}
+                                        onChange={(e) => setDays(e.target.value)}
+                                        required />
+                                </div>
+                                <button
+                                    className='bg-black/70 rounded px-3 py-1.5 flex items-center justify-center gap-2 cursor-pointer hover:opacity-80'
+                                    onClick={() => update("membership-update")}
+                                    disabled={loader}>
+                                    Increase
+                                </button>
                             </div>
-                            <button
-                                className='bg-black/70 rounded px-3 py-1.5 flex items-center justify-center gap-2 cursor-pointer hover:opacity-80'
-                                onClick={() => update("membership-update")}
-                                disabled={loader}>
-                                Increase
-                            </button>
-                        </div>
+                            :
+                            <p className='text-slate-400 text-center'>This member doesn't have any active membership to update</p>
                         :
-                        <p className='text-slate-400 text-center'>Member doesn't have any active membership to update</p>
+                        <p className='text-slate-400 text-center'>No membership data available</p>
                 }
             </div>
         </div>

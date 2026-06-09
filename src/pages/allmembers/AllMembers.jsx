@@ -91,8 +91,6 @@ export default function AllMembers() {
                 {/* Loader */}
                 {loader && <>
                     <MemberCardSkeleton />
-                    <MemberCardSkeleton />
-                    <MemberCardSkeleton />
                 </>}
             </div>
 
@@ -100,7 +98,7 @@ export default function AllMembers() {
             {hasNextPage && (
                 <button
                     disabled={loader}
-                    className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded-full mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
+                    className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
                     onClick={() => getAllMembers(false)}
                 >
                     {loader ? "Loading..." : "Load More"}

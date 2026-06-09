@@ -21,14 +21,6 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
         paymentId,
     } = dayPass;
 
-    const Field = ({ icon: Icon, label, value }) => (
-        <div className="flex items-center gap-2 border-b border-white/10 py-2 flex-wrap">
-            <Icon className="w-4 h-4 text-orange-600" />
-            <span className="font-medium text-white">{label} : </span>
-            <span className="text-gray-300 truncate">{value ?? '—'}</span>
-        </div>
-    );
-
 
     const handleDownload = () => {
         if (paymentId.paymentStatus !== "paid") {
@@ -91,9 +83,12 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
                 {
                     paymentId.planEndDate
                         ?
-                        ((new Date(paymentId.planEndDate) < new Date()) ?
-                            <span className='border text-red-600 bg-red-800/40 text-sm px-4 py-1 rounded-full'>Expired</span> :
-                            <span className='border text-green-600 bg-green-800/40 text-sm px-4 py-1 rounded-full'>Active</span>
+                        (
+                            new Date(paymentId.planEndDate) < new Date()
+                                ?
+                                <span className='border text-red-600 bg-red-800/40 text-sm px-4 py-1 rounded-full'>Expired</span>
+                                :
+                                <span className='border text-green-600 bg-green-800/40 text-sm px-4 py-1 rounded-full'>Active</span>
                         )
                         :
                         <span className='border text-gray-500 bg-gray-800/40 text-sm px-4 py-1 rounded-full'>Pending</span>
@@ -103,7 +98,11 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
                     <User className="w-5 h-5 mr-2" />
                     {name || 'Unnamed'}
                 </h2>
-                <Download onClick={handleDownload} className={`w-5 cursor-pointer absolute right-2 top-4`} />
+                {
+                    paymentId.paymentStatus === "paid"
+                    &&
+                    <Download onClick={handleDownload} className={`w-5 cursor-pointer absolute right-2 top-4`} />
+                }
 
                 <div className="space-y-2">
                     <Field icon={IdCard} label="Day Pass Id" value={passId} />
@@ -112,23 +111,44 @@ const SingleDayPass = ({ dayPass, getAllDayPasses }) => {
                     <Field icon={availed ? CheckCircle : XCircle} label="Availed" value={availed ? 'Yes' : 'No'} />
                     <Field icon={Clock} label="No. of Days" value={noOfDays} />
                     <Field icon={IndianRupee} label="Amount" value={`₹${paymentId?.amount}`} />
-                    {paymentId?.paymentDate && <Field icon={Calendar} label="Transaction Date" value={formatDate(paymentId?.paymentDate)} />}
-                    {paymentId?.planEndDate && <Field icon={Calendar} label="Valid Till" value={formatDate(paymentId?.planEndDate)} />}
+                    {
+                        paymentId?.paymentDate && <Field icon={Calendar} label="Transaction Date" value={formatDate(paymentId?.paymentDate)} />
+                    }
+                    {
+                        paymentId?.planEndDate && <Field icon={Calendar} label="Valid Till" value={formatDate(paymentId?.planEndDate)} />
+                    }
                     <Field icon={CheckCircle} label="Payment Status" value={paymentId?.paymentStatus === 'paid' ? 'Paid' : "Pending"} />
                     <Field icon={CheckCircle} label="Payment Method" value={paymentId?.paymentMethod} />
-                    {paymentId.paymentStatus !== "paid"
+                    {
+                        paymentId.paymentStatus !== "paid"
                         &&
-                        <div>
-                            <p className='text-gray-300 p-2 border border-red-600/50 bg-red-600/10 rounded text-xs'>Payment for this day pass is pending, if any money got deducted from member's account, it will be auto-refunded within 5-7 business days.</p>
-                        </div>
+                        <p className='text-gray-300 p-2 border border-red-600/50 bg-red-600/10 rounded text-xs'>Payment for this day pass is pending, if any money got deducted from member's account, it will be auto-refunded within 5-7 business days.</p>
                     }
                 </div>
 
 
-                {paymentId.planEndDate && <MarkAsAvailed dayPass={dayPass} getAllDayPasses={getAllDayPasses} />}
+                {
+                    paymentId.planEndDate
+                    &&
+                    <MarkAsAvailed
+                        dayPass={dayPass}
+                        getAllDayPasses={getAllDayPasses}
+                    />
+                }
             </div>
         </div>
     );
 };
 
 export default SingleDayPass;
+
+
+
+
+const Field = ({ icon: Icon, label, value }) => (
+    <div className="flex items-center gap-2 border-b border-white/10 py-2 flex-wrap">
+        <Icon className="w-4 h-4 text-orange-600" />
+        <span className="font-medium text-white">{label} : </span>
+        <span className="text-gray-300 truncate">{value ?? '—'}</span>
+    </div>
+);

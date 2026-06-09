@@ -34,8 +34,7 @@ export default function AllUsers() {
                 toast.error(data.message);
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error(error?.response?.data?.message || "Some error occurred while deleting this user")
         } finally {
             setLoader(false);
             setIsOpen(false)
@@ -96,7 +95,8 @@ export default function AllUsers() {
                 search={search}
                 setSearch={setSearch}
                 dateFilter={dateFilter}
-                setDateFilter={setDateFilter} loader={loader}
+                setDateFilter={setDateFilter} 
+                loader={loader}
             />
 
             <hr className="text-slate-400" />

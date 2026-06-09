@@ -13,7 +13,7 @@ function App() {
     !loader
       ?
       <div className='font-family-poppins bg-slate-950
- text-gray-300'>
+        text-gray-300'>
         <Sidebar />
         <ToastContainer />
         <main className='md:ml-64 max-sm:pt-10'>
@@ -25,12 +25,10 @@ function App() {
         </main>
       </div>
       :
-      <div className="bg-gradient-to-r from-slate-950 via-gray-950 to-slate-800
- text-white flex justify-center py-28 min-h-screen">
-        <div className="w-full max-w-md p-8 space-y-8 text-center flex flex-col items-center">
-          <Loader2 className='w-6 h-6 animate-spin' />
-          <p className="text-xl font-medium">Loading...</p>
-        </div>
+      <div className="bg-slate-950 text-white/60 flex flex-col
+      gap-2 justify-center items-center min-h-screen">
+        <Loader2 className='w-6 h-6 animate-spin' />
+        <p className="text-xl font-medium">Loading...</p>
       </div>
 
   )

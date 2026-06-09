@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 
 
 const PlanForm = ({ defaultValues, onClose, onSubmit, isEditing }) => {
-    
+
     const {
         register,
         handleSubmit,
@@ -22,7 +22,8 @@ const PlanForm = ({ defaultValues, onClose, onSubmit, isEditing }) => {
                     {/* Title */}
                     <div>
                         <label className="block text-sm font-medium mb-1">
-                            Title <span className="text-red-500">*</span>
+                            Title
+                            <span className="text-red-500">*</span>
                         </label>
                         <select                             {...register('title', { required: 'Title is required' })} className="w-full px-3 py-2 rounded bg-slate-800 outline-none">
                             <option value="">Choose</option>
@@ -39,7 +40,8 @@ const PlanForm = ({ defaultValues, onClose, onSubmit, isEditing }) => {
                     {/* Price */}
                     <div>
                         <label className="block text-sm font-medium mb-1">
-                            Price <span className="text-red-500">*</span>
+                            Price
+                            <span className="text-red-500">*</span>
                         </label>
                         <input
                             {...register('price', {
@@ -59,7 +61,8 @@ const PlanForm = ({ defaultValues, onClose, onSubmit, isEditing }) => {
                     {/* Duration */}
                     <div>
                         <label className="block text-sm font-medium mb-1">
-                            Duration (in days) <span className="text-red-500">*</span>
+                            Duration (in days)
+                            <span className="text-red-500">*</span>
                         </label>
                         <input
                             {...register('duration', { required: 'Duration is required' })}
@@ -102,9 +105,12 @@ const PlanForm = ({ defaultValues, onClose, onSubmit, isEditing }) => {
                         <button
                             disabled={isSubmitting}
                             type="submit"
-                            className={`cursor-pointer bg-orange-600 px-4 py-2 rounded hover:bg-orange-700 ${isSubmitting && "opacity-70"}`}
+                            className="cursor-pointer bg-orange-600 px-4 py-2 rounded hover:bg-orange-700 disabled:opacity-70"
                         >
-                            {isEditing ? (isSubmitting ? "Updating..." : "Update") : (isSubmitting ? "Submitting..." : "Add")}
+                            {
+                            isEditing 
+                            ? (isSubmitting ? "Updating..." : "Update") 
+                            : (isSubmitting ? "Submitting..." : "Add")}
                         </button>
                     </div>
                 </form>

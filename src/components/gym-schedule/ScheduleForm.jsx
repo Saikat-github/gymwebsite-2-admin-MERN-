@@ -5,7 +5,13 @@ import { toast } from 'react-toastify';
 import { AuthContext } from '../../context/AuthContext';
 
 const daysOfWeek = [
-    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
 ];
 
 
@@ -25,8 +31,7 @@ const ScheduleForm = () => {
                 toast.error(response.data.message)
             }
         } catch (error) {
-            console.log(error);
-            toast.error(error.message)
+            toast.error(error?.response?.data?.message || "Error updating schedule")
         }
     }
 
@@ -63,42 +68,54 @@ const ScheduleForm = () => {
                         className="cursor-pointer flex items-center gap-2 bg-orange-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-orange-700 transition"
                         onClick={toggleEdit}
                     >
-                        {isEditing ? <Save size={16} /> : <Pencil size={16} />}
+                        {
+                            isEditing
+                                ? <Save size={16} />
+                                : <Pencil size={16} />
+                        }
                         {isEditing ? 'Save' : 'Edit'}
                     </button>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-gray-300">
-
+            <form className="space-y-4 text-gray-300">
                 {daysOfWeek.map((day) => (
                     <div key={day} className="flex flex-col sm:flex-row sm:items-center sm:gap-4">
                         <label className="sm:w-28 font-semibold capitalize">{day} : </label>
-                        {isEditing ? (
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="time"
-                                    {...register(`${day}.open`)}
-                                    className="bg-slate-800 px-2 py-1 rounded text-white"
-                                />
-                                <span className="text-white">to</span>
-                                <input
-                                    type="time"
-                                    {...register(`${day}.close`)}
-                                    className="bg-slate-800 px-2 py-1 rounded text-white"
-                                />
-                                <span>Is Closed</span>
-                                <input
-                                    type="checkbox"
-                                    {...register(`${day}.isClosed`)}
-                                    className="w-4 h-4"
-                                />
-                            </div>
-                        ) : (
-                            Object.keys(savedSchedule).length > 0 && savedSchedule[day]
-                                ? <p>{savedSchedule[day].open} to {savedSchedule[day].close} {savedSchedule[day].isClosed && <span className='border border-red-600/50 px-2 md:text-sm rounded-full bg-red-600/20'>Closed</span>}</p>
-                                : <p>00:00 to 00:00</p>
-                        )}
+                        {
+                            isEditing
+                                ?
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="time"
+                                        {...register(`${day}.open`)}
+                                        className="bg-slate-800 px-2 py-1 rounded text-white"
+                                    />
+                                    <span className="text-white">to</span>
+                                    <input
+                                        type="time"
+                                        {...register(`${day}.close`)}
+                                        className="bg-slate-800 px-2 py-1 rounded text-white"
+                                    />
+                                    <span>Is Closed</span>
+                                    <input
+                                        type="checkbox"
+                                        {...register(`${day}.isClosed`)}
+                                        className="w-4 h-4"
+                                    />
+                                </div>
+                                :
+                                (
+                                    Object.keys(savedSchedule).length > 0 && savedSchedule[day]
+                                        ?
+                                        <p>
+                                            {savedSchedule[day].open} to {savedSchedule[day].close} {savedSchedule[day].isClosed
+                                                &&
+                                                <span className='border border-red-600/50 px-2 md:text-sm rounded-full bg-red-600/20'>Closed</span>}
+                                        </p>
+                                        : <p>00:00 to 00:00</p>
+                                )
+                        }
                     </div>
                 ))}
             </form>

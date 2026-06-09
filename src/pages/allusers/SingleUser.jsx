@@ -22,12 +22,17 @@ const SingleUser = ({ user, setIsOpen, setUserId }) => {
                 <p className="">Profile Created: {user.profileCompleted ? "Yes" : "No"}</p>
             </div>
             <div className="flex flex-col gap-2 text-xs md:text-sm">
-                <Link
-                    to={user.profileId && `/admin/members/${user._id}`} 
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded bg-black/50 transition-all duration-200 cursor-pointer hover:opacity-90 ${!user.profileId && "hidden"}`}>
-                    <Eye size={16} />
-                    View Profile
-                </Link>
+                {
+                    user.profileId
+                    &&
+                    <Link
+                        to={`/admin/members/${user._id}`}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded bg-black/50 transition-all duration-200 cursor-pointer hover:opacity-90">
+                        <Eye size={16} />
+                        View Profile
+                    </Link>
+                }
+
                 <button
                     onClick={() => {
                         setIsOpen(true);

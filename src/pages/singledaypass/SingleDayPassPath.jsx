@@ -13,11 +13,11 @@ const SingleDayPassPath = () => {
     const { paymentId } = useParams();
 
     const { axiosInstance } = useContext(AuthContext);
-    
+
     const getSingleDayPass = async () => {
         try {
             setLoader(true);
-            const res = await axiosInstance.get("/api/admin/get-singledaypass", { params : { paymentId }})
+            const res = await axiosInstance.get("/api/admin/get-singledaypass", { params: { paymentId } })
             if (res.data.success) {
                 setDayPass(res.data.dayPass);
             } else {
@@ -38,7 +38,7 @@ const SingleDayPassPath = () => {
 
 
     if (loader) {
-        return <div className='flex justify-center items-center h-60'>
+        return <div className='flex justify-center items-center h-screen'>
             <Loader2 className='animate-spin mx-auto w-5' />
         </div>
     }
@@ -46,16 +46,19 @@ const SingleDayPassPath = () => {
 
 
     return (
-        <div className="min-h-screen sm:py-10 sm:px-6">
-            <div className="max-w-4xl mx-auto bg-slate-900 rounded-2xl p-6 shadow-lg space-y-10 md:space-y-16 max-sm:text-sm">
-                {dayPass ?
+        <div className="min-h-screen flex justify-center items-center py-10">
+            {
+                dayPass
+                    ?
                     <SingleDayPass
                         dayPass={dayPass}
-                        getAllDayPasses={getSingleDayPass} />
+                        getAllDayPasses={getSingleDayPass}
+                    />
                     :
-                    <p className='my-20 text-center text-gray-400'>No member found!</p>
-                }
-            </div>
+                    <p>
+                        No daypass found!
+                    </p>
+            }
         </div>
     );
 };

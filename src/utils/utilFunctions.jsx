@@ -1,28 +1,28 @@
 
 
 export const formatDate = (date) => {
-    if (!date) return "N/A";
-    const newDate = new Date(date);
+  if (!date) return "N/A";
+  const newDate = new Date(date);
 
-    const options = {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-        hourCycle: 'h12',
-        timeZoneName: undefined
-    };
+  const options = {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    hourCycle: 'h12',
+    timeZoneName: undefined
+  };
 
-    return newDate.toLocaleString('en-GB', options);
+  return newDate.toLocaleString('en-GB', options);
 }
 
 
 
 
-export const capitalizeFirstLetter = str => 
-    str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
+export const capitalizeFirstLetter = str =>
+  str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 
 
 
@@ -45,8 +45,8 @@ export const getStartEndDate = (filter) => {
       startDate = thisWeekStart;
 
       // Set end date to Saturday of current week
-      let thisWeekEnd = new Date(today);
-      thisWeekEnd.setDate(today.getDate() + (6 - today.getDay()));
+      let thisWeekEnd = new Date(thisWeekStart);
+      thisWeekEnd.setDate(thisWeekStart.getDate() + 6);
       endDate = thisWeekEnd;
       break;
 
@@ -57,8 +57,8 @@ export const getStartEndDate = (filter) => {
       startDate = lastWeekStart;
 
       // Set end date to Saturday of last week
-      let lastWeekEnd = new Date(today);
-      lastWeekEnd.setDate(today.getDate() - today.getDay() - 1); // Saturday of last week
+      let lastWeekEnd = new Date(lastWeekStart);
+      lastWeekEnd.setDate(lastWeekStart.getDate() + 6); // Saturday of last week
       endDate = lastWeekEnd;
       break;
     case "thisMonth":

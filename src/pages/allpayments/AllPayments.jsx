@@ -15,7 +15,7 @@ export default function AllPayments() {
   const [cursor, setCursor] = useState(null);
   const [hasNextPage, setHasNextPage] = useState(false);
 
-  const { dateFilter, setDateFilter, payments, setPayments, axiosInstance} = useContext(AuthContext);
+  const { dateFilter, setDateFilter, payments, setPayments, axiosInstance } = useContext(AuthContext);
 
   const getAllPayments = async (resetPagination = false) => {
     try {
@@ -77,34 +77,37 @@ export default function AllPayments() {
 
       {/* payments List */}
       <div className="flex flex-col items-center gap-4">
-        {payments?.length > 0 && (
-          payments?.map((payment, idx) => (
-            <SinglePayment
-              key={payment._id}
-              payment={payment}
-              getAllPayments={getAllPayments}
-            />
-          ))
-        )}
+        {
+          payments?.length > 0 && (
+            payments?.map((payment, idx) => (
+              <SinglePayment
+                key={payment._id}
+                payment={payment}
+              />
+            ))
+          )
+        }
 
         {/* Loader */}
-        {loader && <>
-          <PaymentSkeleton />
-          <PaymentSkeleton />
-          <PaymentSkeleton />
-        </>}
+        {
+          loader && <>
+            <PaymentSkeleton />
+          </>
+        }
       </div>
 
       {/* Load More Button */}
-      {hasNextPage && (
-        <button
-          disabled={loader}
-          className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
-          onClick={() => getAllPayments(false)} // Pass false for "Load
-        >
-          {loader ? "Loading..." : "Load More"}
-        </button>
-      )}
+      {
+        hasNextPage && (
+          <button
+            disabled={loader}
+            className={`bg-orange-600 mx-auto text-white px-4 py-1 rounded mt-4 flex items-center gap-2 cursor-pointer disabled:opacity-70`}
+            onClick={() => getAllPayments(false)} // Pass false for "Load
+          >
+            {loader ? "Loading..." : "Load More"}
+          </button>
+        )
+      }
     </div>
   );
 }

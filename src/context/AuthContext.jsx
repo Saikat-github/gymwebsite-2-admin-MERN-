@@ -26,7 +26,7 @@ const AuthContextProvider = ({ children }) => {
 
 
   const backendUrl = conf.backendUrl;
-  
+
   // Create axios instance with default config
   const axiosInstance = useMemo(() => {
     return axios.create({
@@ -233,7 +233,9 @@ const AuthContextProvider = ({ children }) => {
     clearAuthState
   ]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>
+    {children}
+  </AuthContext.Provider>;
 };
 
 export default AuthContextProvider;

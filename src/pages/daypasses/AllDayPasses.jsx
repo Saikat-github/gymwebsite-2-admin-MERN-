@@ -87,6 +87,7 @@ export default function AllDayPasses() {
                         />
                     ))
                 )}
+
                 {/* Loader */}
                 {loader && <>
                     <DayPassSkeleton />

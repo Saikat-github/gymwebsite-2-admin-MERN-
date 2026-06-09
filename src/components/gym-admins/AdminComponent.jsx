@@ -21,7 +21,7 @@ const AdminComponent = () => {
         toast.error(res.data.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error?.response?.data?.message || "An error occurred while fetching admins.");
     } finally {
       setLoader(false);
     }
@@ -40,7 +40,7 @@ const AdminComponent = () => {
         toast.error(res.data.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error?.response?.data?.message || "An error occurred while removing the admin.");
     } finally {
       setLoader(false)
     }

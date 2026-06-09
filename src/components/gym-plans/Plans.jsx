@@ -34,7 +34,6 @@ const Plans = () => {
       if (window.confirm(`Are you sure, you want to delete ${plan.title} plan?`)) {
         const response = await axiosInstance.post("/api/admin/delete-plan",
           { planId: plan._id })
-        console.log(response.data);
         if (response.data.success) {
           toast.success(response.data.message);
           getAllPlans()
@@ -53,7 +52,7 @@ const Plans = () => {
 
 
 
-  const handleSubmit = useCallback(async (data) => {
+  const handlePlanFormSubmit = useCallback(async (data) => {
     try {
       setLoader(true);
       const featuresArray = typeof data.features === 'string'
@@ -74,11 +73,9 @@ const Plans = () => {
         setModalOpen(false);
         setCurrentPlan(null);
         getAllPlans()
-      } else {
-        toast.error(response.data.errors ? response.data.errors[0].msg : response.data.message);
       }
     } catch (error) {
-      toast.error(`Failed to ${currentPlan ? 'update' : 'add'} plan. Please try again.`);
+      toast.error(error?.response?.data?.message || "Failed to to perform this action, please try again");
     } finally {
       setLoader(false);
     }
@@ -93,7 +90,8 @@ const Plans = () => {
           <BadgePercent className="text-orange-600" /> Membership Plans
         </h2>
         <button onClick={handleAdd} className="cursor-pointer flex items-center gap-2 bg-orange-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-orange-700 transition">
-          <Plus size={16} /> Add New Plan
+          <Plus size={16} />
+          Add New Plan
         </button>
       </div>
 
@@ -108,14 +106,16 @@ const Plans = () => {
         ))}
       </div>
 
-      {modalOpen && (
+      {
+        modalOpen
+        &&
         <PlanForm
           defaultValues={currentPlan || { title: '', price: '', duration: '', discount: '', features: '' }}
           onClose={() => setModalOpen(false)}
-          onSubmit={handleSubmit}
+          onSubmit={handlePlanFormSubmit}
           isEditing={!!currentPlan}
         />
-      )}
+      }
     </div>
   );
 };

@@ -17,8 +17,7 @@ const ForgetPasswordPage = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();
     const navigate = useNavigate();
 
-    const handleSendOTP = async (e) => {
-        e.preventDefault(); // Prevent form submission
+    const handleSendOTP = async () => {
         if (cooldown > 0) return toast.warn(`Please wait ${cooldown}s before resending`);
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return toast.error("Please enter a valid email");
@@ -57,17 +56,16 @@ const ForgetPasswordPage = () => {
             })
             if (res.data.success) {
                 toast.success(res.data.message);
-                // Redirect to login after 2 seconds
+                // Redirect to login after 1 second
                 setTimeout(() => {
                     window.location.href = '/admin/login';
                 }, 1000);
             } else {
                 res.data?.errors ? toast.error(res.data.errors[0].msg) : toast.error(res.data.message);
-
             }
         } catch (err) {
             console.log(err)
-            toast.error(err.response?.data || 'An error occurred');
+            toast.error(err?.response?.data?.message || 'An error occurred while resetting password');
         } finally {
             setLoader(false)
         }
@@ -89,7 +87,7 @@ const ForgetPasswordPage = () => {
                 <h2 className="text-2xl font-bold mb-6 text-center">Reset Password</h2>
 
                 {!showOTPInput ? (
-                    <form onSubmit={handleSendOTP} className='flex flex-col gap-4 mt-4'>
+                    <div className='flex flex-col gap-4 mt-4'>
                         <input
                             type="email"
                             className="bg-gray-800 rounded px-3 py-2 w-full outline-none"
@@ -99,18 +97,19 @@ const ForgetPasswordPage = () => {
                             required
                         />
                         <button
+                            onClick={handleSendOTP}
                             disabled={loader}
                             className={`cursor-pointer bg-orange-600 text-center w-full rounded-sm py-2 hover:opacity-80 transition-all duration-300 ${loader && "bg-opacity-85"
                                 } flex justify-center items-center`}
                         >
-                            {loader ? (
+                            {loader
+                                ?
                                 <Loader2 className="w-4 animate-spin" />
-                            ) : (
+                                :
                                 "Send OTP"
-                            )}
+                            }
                         </button>
-                        <p className='text-sm text-center mt-2 text-indigo-700 cursor-pointer font-medium hover:underline' onClick={() => navigate("/admin/login")}>Back to Login</p>
-                    </form>
+                    </div>
                 ) : (
                     <>
                         <form onSubmit={handleSubmit(handleResetPassword)} className='text-sm space-y-4'>
@@ -118,6 +117,7 @@ const ForgetPasswordPage = () => {
                                 <label className="block  mb-2">Enter OTP</label>
                                 <input
                                     type="number"
+                                    inputMode='numeric'
                                     {...register('otp', {
                                         required: "Please enter OTP",
                                         minLength: { value: 4, message: "OTP must be at least 4 digits" },
@@ -173,8 +173,10 @@ const ForgetPasswordPage = () => {
                         </form>
                         <button
                             disabled={cooldown > 0}
-                            onClick={handleSendOTP} className='text-indigo-700 hover:underline mt-2'>Resend OTP in {cooldown}s
+                            onClick={handleSendOTP} className='text-xs mt-2 text-indigo-700 cursor-pointer hover:underline'>Resend OTP in {cooldown}s
                         </button>
+                        <br />
+                        <button className='text-xs mt-2 text-indigo-700 cursor-pointer hover:underline' onClick={() => navigate("/admin/login")}>Back to Login</button>
                     </>
                 )}
             </div>
